@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SOBER SIPS — Craft Mocktails</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Bebas+Neue&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --sage: #7a8c6e;
+      --sage-light: #b5c4a1;
+      --cream: #f5f0e8;
+      --dark: #1a1c18;
+      --accent: #c9752a;
+      --blush: #e8d5c4;
+      --forest: #2d3d28;
+      --gold: #d4a843;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      color: var(--dark);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+    }
+
+    /* NOISE TEXTURE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.5rem 4rem;
+      mix-blend-mode: multiply;
+    }
+
+    .nav-logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.8rem;
+      letter-spacing: 0.15em;
+      color: var(--forest);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--forest);
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      font-weight: 500;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left {
+      background: var(--forest);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 8rem 5rem 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-left::after {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -20%;
+      width: 120%;
+      height: 120%;
+      background: radial-gradient(ellipse at center, rgba(122,140,110,0.3) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--sage-light);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.3s forwards;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(4rem, 7vw, 7rem);
+      font-weight: 300;
+      line-height: 0.9;
+      color: var(--cream);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.5s forwards;
+    }
+
+    .hero-title em {
+      font-style: italic;
+      color: var(--sage-light);
+    }
+
+    .hero-desc {
+      color: rgba(245,240,232,0.6);
+      font-size: 0.95rem;
+      line-height: 1.8;
+      max-width: 380px;
+      margin-bottom: 3rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.7s forwards;
+    }
+
+    .hero-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      text-decoration: none;
+      color: var(--cream);
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 500;
+      border-bottom: 1px solid rgba(245,240,232,0.3);
+      padding-bottom: 0.5rem;
+      transition: all 0.3s;
+      width: fit-content;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.9s forwards;
+    }
+
+    .hero-cta::after {
+      content: '→';
+      transition: transform 0.3s;
+    }
+
+    .hero-cta:hover { border-color: var(--sage-light); color: var(--sage-light); }
+    .hero-cta:hover::after { transform: translateX(4px); }
+
+    .hero-right {
+      background: var(--blush);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-illustration {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .glass-hero {
+      width: 220px;
+      height: 340px;
+      position: relative;
+      opacity: 0;
+      animation: fadeIn 1.2s 0.6s forwards;
+    }
+
+    /* SVG glass illustration */
+    .glass-hero svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 30px 60px rgba(45,61,40,0.25));
+    }
+
+    .floating-ingredient {
+      position: absolute;
+      font-size: 2.5rem;
+      animation: float 4s ease-in-out infinite;
+    }
+
+    .fi-1 { top: 15%; right: 15%; animation-delay: 0s; }
+    .fi-2 { top: 45%; left: 10%; animation-delay: 1s; }
+    .fi-3 { bottom: 20%; right: 20%; animation-delay: 2s; }
+    .fi-4 { top: 30%; left: 20%; animation-delay: 1.5s; }
+
+    .hero-number {
+      position: absolute;
+      bottom: 4rem;
+      right: 4rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 12rem;
+      font-weight: 300;
+      color: rgba(45,61,40,0.06);
+      line-height: 1;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* MARQUEE */
+    .marquee-wrap {
+      background: var(--accent);
+      padding: 1rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      animation: marquee 25s linear infinite;
+    }
+
+    .marquee-item {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 0.2em;
+      color: var(--cream);
+      padding: 0 2.5rem;
+    }
+
+    .marquee-dot {
+      color: rgba(245,240,232,0.4);
+    }
+
+    /* SECTION STYLES */
+    section { padding: 8rem 4rem; }
+
+    .section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 1rem;
+    }
+
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 4vw, 4rem);
+      font-weight: 300;
+      line-height: 1.1;
+      color: var(--forest);
+    }
+
+    .section-title em { font-style: italic; color: var(--accent); }
+
+    /* FEATURED RECIPES */
+    .recipes-section {
+      background: var(--dark);
+      padding: 8rem 4rem;
+    }
+
+    .recipes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 5rem;
+    }
+
+    .recipes-header .section-title { color: var(--cream); }
+    .recipes-header .section-label { color: var(--sage); }
+
+    .view-all {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--sage);
+      text-decoration: none;
+      border-bottom: 1px solid var(--sage);
+      padding-bottom: 0.3rem;
+      transition: all 0.3s;
+    }
+
+    .view-all:hover { color: var(--sage-light); border-color: var(--sage-light); }
+
+    .recipes-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2px;
+    }
+
+    .recipe-card {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .recipe-card:first-child { grid-row: span 2; }
+
+    .recipe-card-inner {
+      position: relative;
+      width: 100%;
+      padding-bottom: 100%;
+      overflow: hidden;
+    }
+
+    .recipe-card:first-child .recipe-card-inner { padding-bottom: 130%; }
+
+    .recipe-bg {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.6s ease;
+    }
+
+    .recipe-card:hover .recipe-bg { transform: scale(1.05); }
+
+    .r1 .recipe-bg { background: linear-gradient(145deg, #3d5a35 0%, #7a8c6e 60%, #c9752a 100%); }
+    .r2 .recipe-bg { background: linear-gradient(145deg, #8b4a6b 0%, #c97a9e 100%); }
+    .r3 .recipe-bg { background: linear-gradient(145deg, #2a5c8b 0%, #6ab4e8 100%); }
+    .r4 .recipe-bg { background: linear-gradient(145deg, #8b6b2a 0%, #d4a843 100%); }
+    .r5 .recipe-bg { background: linear-gradient(145deg, #4a8b6b 0%, #a1c9b5 100%); }
+
+    .recipe-emoji {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -60%);
+      font-size: 5rem;
+      filter: drop-shadow(0 10px 20px rgba(0,0,0,0.3));
+      transition: transform 0.4s;
+    }
+
+    .recipe-card:first-child .recipe-emoji { font-size: 8rem; }
+    .recipe-card:hover .recipe-emoji { transform: translate(-50%, -65%) scale(1.1); }
+
+    .recipe-info {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 2rem 1.5rem 1.5rem;
+      background: linear-gradient(0deg, rgba(0,0,0,0.7) 0%, transparent 100%);
+    }
+
+    .recipe-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 0.4rem;
+    }
+
+    .recipe-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: white;
+      line-height: 1.1;
+    }
+
+    .recipe-card:first-child .recipe-name { font-size: 2.4rem; }
+
+    .recipe-time {
+      font-size: 0.7rem;
+      color: rgba(255,255,255,0.5);
+      margin-top: 0.5rem;
+    }
+
+    /* INGREDIENTS SPOTLIGHT */
+    .ingredients-section {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      overflow: hidden;
+    }
+
+    .ingredients-visual {
+      background: var(--sage);
+      padding: 6rem 5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ingredients-visual::before {
+      content: '';
+      position: absolute;
+      width: 500px; height: 500px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.1);
+      top: -100px; right: -100px;
+    }
+
+    .ing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ing-item {
+      background: rgba(255,255,255,0.15);
+      border-radius: 12px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      transition: all 0.3s;
+      cursor: default;
+    }
+
+    .ing-item:hover {
+      background: rgba(255,255,255,0.25);
+      transform: translateY(-4px);
+    }
+
+    .ing-emoji { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    .ing-name {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cream);
+      font-weight: 500;
+    }
+
+    .ingredients-content {
+      background: var(--cream);
+      padding: 6rem 5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .ingredients-content p {
+      color: rgba(26,28,24,0.65);
+      line-height: 1.9;
+      font-size: 0.95rem;
+      margin-top: 1.5rem;
+      max-width: 440px;
+    }
+
+    .stat-row {
+      display: flex;
+      gap: 3rem;
+      margin-top: 3rem;
+    }
+
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 3.5rem;
+      font-weight: 300;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .stat-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-top: 0.5rem;
+    }
+
+    /* RECIPE DETAIL MODAL TRIGGER */
+    .recipe-highlight {
+      background: var(--blush);
+      padding: 8rem 4rem;
+    }
+
+    .recipe-highlight-inner {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 8rem;
+      align-items: center;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .recipe-detail-visual {
+      position: relative;
+    }
+
+    .recipe-detail-glass {
+      width: 100%;
+      max-width: 350px;
+      margin: 0 auto;
+      display: block;
+    }
+
+    .floating-tags {
+      position: absolute;
+      background: white;
+      border-radius: 50px;
+      padding: 0.6rem 1.2rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--forest);
+      box-shadow: 0 8px 30px rgba(0,0,0,0.1);
+      animation: float 3s ease-in-out infinite;
+    }
+
+    .ft-1 { top: 10%; right: -5%; animation-delay: 0s; }
+    .ft-2 { bottom: 25%; left: -5%; animation-delay: 1.5s; }
+    .ft-3 { bottom: 10%; right: 5%; animation-delay: 0.8s; }
+
+    .recipe-steps { counter-reset: steps; }
+
+    .step {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      align-items: flex-start;
+      counter-increment: steps;
+    }
+
+    .step-num {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 50%;
+      background: var(--forest);
+      color: var(--cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+    }
+
+    .step-text {
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: rgba(26,28,24,0.7);
+      padding-top: 0.5rem;
+    }
+
+    .ingredients-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 1.5rem 0 2.5rem;
+    }
+
+    .ing-tag {
+      background: var(--sage-light);
+      color: var(--forest);
+      border-radius: 4px;
+      padding: 0.4rem 0.9rem;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+    }
+
+    /* TIPS SECTION */
+    .tips-section {
+      background: var(--forest);
+      padding: 8rem 4rem;
+    }
+
+    .tips-header { text-align: center; margin-bottom: 5rem; }
+    .tips-header .section-title { color: var(--cream); }
+    .tips-header .section-label { color: var(--sage); text-align: center; }
+
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .tip-card {
+      border: 1px solid rgba(181,196,161,0.2);
+      border-radius: 4px;
+      padding: 2.5rem 2rem;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .tip-card::before {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transition: transform 0.3s;
+      transform-origin: left;
+    }
+
+    .tip-card:hover { background: rgba(255,255,255,0.03); }
+    .tip-card:hover::before { transform: scaleX(1); }
+
+    .tip-icon { font-size: 2.5rem; margin-bottom: 1.5rem; }
+
+    .tip-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      font-weight: 400;
+      color: var(--cream);
+      margin-bottom: 0.8rem;
+    }
+
+    .tip-text {
+      font-size: 0.85rem;
+      line-height: 1.8;
+      color: rgba(245,240,232,0.5);
+    }
+
+    /* NEWSLETTER */
+    .newsletter-section {
+      background: var(--accent);
+      padding: 6rem 4rem;
+      text-align: center;
+    }
+
+    .newsletter-section .section-title { color: var(--cream); font-size: 3rem; }
+    .newsletter-section p {
+      color: rgba(245,240,232,0.75);
+      margin: 1.5rem auto 2.5rem;
+      max-width: 480px;
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .email-form {
+      display: flex;
+      gap: 0;
+      max-width: 480px;
+      margin: 0 auto;
+      border: 1px solid rgba(245,240,232,0.4);
+    }
+
+    .email-form input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      padding: 1rem 1.5rem;
+      color: var(--cream);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .email-form input::placeholder { color: rgba(245,240,232,0.5); }
+
+    .email-form button {
+      background: var(--cream);
+      border: none;
+      padding: 1rem 2rem;
+      color: var(--accent);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 500;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+
+    .email-form button:hover { background: var(--forest); color: var(--cream); }
+
+    /* FOOTER */
+    footer {
+      background: var(--dark);
+      padding: 5rem 4rem 3rem;
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 4rem;
+    }
+
+    .footer-brand .nav-logo { color: var(--cream); font-size: 2rem; display: block; margin-bottom: 1rem; }
+
+    .footer-tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      color: rgba(245,240,232,0.4);
+      font-size: 1rem;
+      line-height: 1.6;
+    }
+
+    .footer-col h4 {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--sage);
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-col ul { list-style: none; }
+    .footer-col li { margin-bottom: 0.8rem; }
+
+    .footer-col a {
+      text-decoration: none;
+      color: rgba(245,240,232,0.5);
+      font-size: 0.85rem;
+      transition: color 0.3s;
+    }
+
+    .footer-col a:hover { color: var(--cream); }
+
+    .footer-bottom {
+      background: var(--dark);
+      border-top: 1px solid rgba(255,255,255,0.07);
+      padding: 2rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-bottom p {
+      font-size: 0.75rem;
+      color: rgba(245,240,232,0.3);
+      letter-spacing: 0.05em;
+    }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-12px); }
+    }
+
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* SCROLL ANIMATIONS */
+    .reveal {
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      nav { padding: 1.2rem 2rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-right { min-height: 50vh; }
+      .hero-left { padding: 7rem 2rem 4rem; }
+      section { padding: 5rem 2rem; }
+      .recipes-grid { grid-template-columns: 1fr 1fr; }
+      .recipe-card:first-child { grid-column: span 2; }
+      .ingredients-section { grid-template-columns: 1fr; }
+      .recipe-highlight-inner { grid-template-columns: 1fr; gap: 3rem; }
+      .tips-grid { grid-template-columns: 1fr; }
+      footer { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .recipes-section, .recipe-highlight, .tips-section { padding: 5rem 2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <span class="nav-logo">SOBER SIPS</span>
+    <ul class="nav-links">
+      <li><a href="#recipes">Recipes</a></li>
+      <li><a href="#ingredients">Ingredients</a></li>
+      <li><a href="#tips">Craft Tips</a></li>
+      <li><a href="#newsletter">Subscribe</a></li>
+    </ul>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" style="padding:0;">
+    <div class="hero-left">
+      <div class="hero-eyebrow">Est. 2024 · Alcohol-Free · Crafted with Intention</div>
+      <h1 class="hero-title">Craft<br/><em>Mocktails</em><br/>Worth Savoring</h1>
+      <p class="hero-desc">Sophisticated, complex flavors that celebrate the art of the drink — without the alcohol. Every sip, a ceremony.</p>
+      <a href="#recipes" class="hero-cta">Explore Recipes</a>
+    </div>
+    <div class="hero-right">
+      <div class="hero-illustration">
+        <div class="glass-hero">
+          <svg viewBox="0 0 200 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Glass body -->
+            <path d="M60 40 L140 40 L120 280 L80 280 Z" fill="rgba(255,255,255,0.2)" stroke="rgba(255,255,255,0.4)" stroke-width="1.5"/>
+            <!-- Liquid fill -->
+            <path d="M65 60 L135 60 L118 260 L82 260 Z" fill="rgba(122,140,110,0.6)"/>
+            <!-- Gradient on liquid -->
+            <path d="M65 60 L135 60 L135 120 L65 120 Z" fill="rgba(181,196,161,0.4)"/>
+            <!-- Ice cubes -->
+            <rect x="82" y="180" width="22" height="22" rx="3" fill="rgba(255,255,255,0.4)" transform="rotate(15 93 191)"/>
+            <rect x="100" y="195" width="20" height="20" rx="3" fill="rgba(255,255,255,0.35)" transform="rotate(-8 110 205)"/>
+            <!-- Straw -->
+            <rect x="115" y="55" width="5" height="160" rx="2.5" fill="rgba(201,117,42,0.8)" transform="rotate(5 117 135)"/>
+            <!-- Garnish circle -->
+            <circle cx="100" cy="42" r="18" fill="rgba(255,255,255,0.1)" stroke="rgba(255,255,255,0.3)" stroke-width="1.5"/>
+            <circle cx="100" cy="42" r="10" fill="rgba(201,117,42,0.5)"/>
+            <!-- Stem & base -->
+            <rect x="95" y="278" width="10" height="20" fill="rgba(255,255,255,0.2)"/>
+            <ellipse cx="100" cy="300" rx="35" ry="8" fill="rgba(255,255,255,0.15)" stroke="rgba(255,255,255,0.3)" stroke-width="1"/>
+            <!-- Bubbles -->
+            <circle cx="88" cy="140" r="3" fill="rgba(255,255,255,0.4)"/>
+            <circle cx="105" cy="160" r="2" fill="rgba(255,255,255,0.35)"/>
+            <circle cx="92" cy="200" r="2.5" fill="rgba(255,255,255,0.3)"/>
+            <circle cx="112" cy="230" r="2" fill="rgba(255,255,255,0.35)"/>
+          </svg>
+        </div>
+        <div class="floating-ingredient fi-1">🌿</div>
+        <div class="floating-ingredient fi-2">🍋</div>
+        <div class="floating-ingredient fi-3">🫐</div>
+        <div class="floating-ingredient fi-4">🌸</div>
+      </div>
+      <div class="hero-number">01</div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span class="marquee-item">Garden Spritz <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Hibiscus Fizz <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Citrus Smash <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Lavender Lemonade <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Berry Bramble <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Ginger Sunrise <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Cucumber Cooler <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Mint Julep Zero <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Garden Spritz <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Hibiscus Fizz <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Citrus Smash <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Lavender Lemonade <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Berry Bramble <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Ginger Sunrise <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Cucumber Cooler <span class="marquee-dot">✦</span></span>
+      <span class="marquee-item">Mint Julep Zero <span class="marquee-dot">✦</span></span>
+    </div>
+  </div>
+
+  <!-- RECIPES SECTION -->
+  <section class="recipes-section" id="recipes">
+    <div class="recipes-header">
+      <div>
+        <p class="section-label">Featured Recipes</p>
+        <h2 class="section-title">The <em>Craft</em><br/>Collection</h2>
+      </div>
+      <a href="#" class="view-all">View All Recipes</a>
+    </div>
+    <div class="recipes-grid reveal">
+      <div class="recipe-card r1">
+        <div class="recipe-card-inner">
+          <div class="recipe-bg"></div>
+          <div class="recipe-emoji">🌿</div>
+          <div class="recipe-info">
+            <p class="recipe-tag">Signature · Summer</p>
+            <h3 class="recipe-name">Garden<br/>Green Spritz</h3>
+            <p class="recipe-time">⏱ 5 min · Easy</p>
+          </div>
+        </div>
+      </div>
+      <div class="recipe-card r2">
+        <div class="recipe-card-inner">
+          <div class="recipe-bg"></div>
+          <div class="recipe-emoji">🌺</div>
+          <div class="recipe-info">
+            <p class="recipe-tag">Floral · Sparkling</p>
+            <h3 class="recipe-name">Hibiscus Fizz</h3>
+            <p class="recipe-time">⏱ 8 min · Easy</p>
+          </div>
+        </div>
+      </div>
+      <div class="recipe-card r3">
+        <div class="recipe-card-inner">
+          <div class="recipe-bg"></div>
+          <div class="recipe-emoji">🫐</div>
+          <div class="recipe-info">
+            <p class="recipe-tag">Fruity · Refreshing</p>
+            <h3 class="recipe-name">Blue Bramble</h3>
+            <p class="recipe-time">⏱ 6 min · Easy</p>
+          </div>
+        </div>
+      </div>
+      <div class="recipe-card r4">
+        <div class="recipe-card-inner">
+          <div class="recipe-bg"></div>
+          <div class="recipe-emoji">🍑</div>
+          <div class="recipe-info">
+            <p class="recipe-tag">Tropical · Creamy</p>
+            <h3 class="recipe-name">Peach Velvet</h3>
+            <p class="recipe-time">⏱ 7 min · Medium</p>
+          </div>
+        </div>
+      </div>
+      <div class="recipe-card r5">
+        <div class="recipe-card-inner">
+          <div class="recipe-bg"></div>
+          <div class="recipe-emoji">🥒</div>
+          <div class="recipe-info">
+            <p class="recipe-tag">Fresh · Herbal</p>
+            <h3 class="recipe-name">Cucumber<br/>Cooler</h3>
+            <p class="recipe-time">⏱ 5 min · Easy</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INGREDIENTS SPOTLIGHT -->
+  <section class="ingredients-section" id="ingredients" style="padding:0;">
+    <div class="ingredients-visual">
+      <p class="section-label" style="color:var(--cream); margin-bottom:2rem;">The Pantry</p>
+      <div class="ing-grid reveal">
+        <div class="ing-item"><div class="ing-emoji">🍋</div><div class="ing-name">Citrus</div></div>
+        <div class="ing-item"><div class="ing-emoji">🌿</div><div class="ing-name">Fresh Herbs</div></div>
+        <div class="ing-item"><div class="ing-emoji">🫚</div><div class="ing-name">Shrubs</div></div>
+        <div class="ing-item"><div class="ing-emoji">🌸</div><div class="ing-name">Florals</div></div>
+        <div class="ing-item"><div class="ing-emoji">🫧</div><div class="ing-name">Tonics</div></div>
+        <div class="ing-item"><div class="ing-emoji">🍵</div><div class="ing-name">Botanicals</div></div>
+        <div class="ing-item"><div class="ing-emoji">🧊</div><div class="ing-name">Ice Craft</div></div>
+        <div class="ing-item"><div class="ing-emoji">🍯</div><div class="ing-name">Syrups</div></div>
+        <div class="ing-item"><div class="ing-emoji">🫙</div><div class="ing-name">Bitters</div></div>
+      </div>
+    </div>
+    <div class="ingredients-content">
+      <p class="section-label">Ingredient Philosophy</p>
+      <h2 class="section-title">Flavor is<br/><em>Everything</em></h2>
+      <p>We believe the finest drinks start with exceptional ingredients. Our recipes feature fresh-pressed juices, house-made syrups, real botanical extracts, and zero shortcuts.</p>
+      <p>From charred citrus oleo to cold-brew hibiscus to hand-pressed ginger cordial — every element is chosen with intention.</p>
+      <div class="stat-row reveal">
+        <div>
+          <div class="stat-num">48+</div>
+          <div class="stat-label">Unique Recipes</div>
+        </div>
+        <div>
+          <div class="stat-num">0</div>
+          <div class="stat-label">Artificial Flavors</div>
+        </div>
+        <div>
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Possibilities</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED RECIPE DETAIL -->
+  <section class="recipe-highlight">
+    <div class="recipe-highlight-inner">
+      <div class="recipe-detail-visual">
+        <svg class="recipe-detail-glass" viewBox="0 0 300 400" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Tall highball glass -->
+          <path d="M80 30 L220 30 L200 370 L100 370 Z" fill="rgba(255,255,255,0.5)" stroke="rgba(45,61,40,0.2)" stroke-width="2"/>
+          <!-- Hibiscus liquid - gradient -->
+          <defs>
+            <linearGradient id="drink" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#c97a9e" stop-opacity="0.7"/>
+              <stop offset="100%" stop-color="#8b4a6b" stop-opacity="0.8"/>
+            </linearGradient>
+          </defs>
+          <path d="M84 55 L216 55 L198 355 L102 355 Z" fill="url(#drink)"/>
+          <!-- Ice -->
+          <rect x="105" y="200" width="40" height="40" rx="5" fill="rgba(255,255,255,0.55)" transform="rotate(12 125 220)"/>
+          <rect x="145" y="240" width="35" height="35" rx="5" fill="rgba(255,255,255,0.5)" transform="rotate(-8 162 257)"/>
+          <rect x="108" y="270" width="30" height="30" rx="5" fill="rgba(255,255,255,0.45)" transform="rotate(20 123 285)"/>
+          <!-- Flower garnish -->
+          <circle cx="150" cy="38" r="25" fill="#e8a0c0" stroke="rgba(255,255,255,0.6)" stroke-width="1.5"/>
+          <circle cx="150" cy="38" r="8" fill="#c97a9e"/>
+          <!-- Petals -->
+          <ellipse cx="150" cy="18" rx="7" ry="12" fill="#f0bcd8" transform="rotate(0 150 38)"/>
+          <ellipse cx="150" cy="18" rx="7" ry="12" fill="#f0bcd8" transform="rotate(72 150 38)"/>
+          <ellipse cx="150" cy="18" rx="7" ry="12" fill="#f0bcd8" transform="rotate(144 150 38)"/>
+          <ellipse cx="150" cy="18" rx="7" ry="12" fill="#f0bcd8" transform="rotate(216 150 38)"/>
+          <ellipse cx="150" cy="18" rx="7" ry="12" fill="#f0bcd8" transform="rotate(288 150 38)"/>
+          <!-- Straw -->
+          <rect x="170" y="40" width="6" height="230" rx="3" fill="#7a8c6e" transform="rotate(5 173 155)"/>
+          <!-- Bubbles -->
+          <circle cx="120" cy="120" r="4" fill="rgba(255,255,255,0.5)"/>
+          <circle cx="145" cy="145" r="3" fill="rgba(255,255,255,0.4)"/>
+          <circle cx="165" cy="180" r="3.5" fill="rgba(255,255,255,0.45)"/>
+          <circle cx="130" cy="160" r="2.5" fill="rgba(255,255,255,0.4)"/>
+        </svg>
+        <div class="floating-tags ft-1">🌺 Hibiscus</div>
+        <div class="floating-tags ft-2">✦ 0 ABV</div>
+        <div class="floating-tags ft-3">⏱ 8 min</div>
+      </div>
+      <div>
+        <p class="section-label">Recipe of the Week</p>
+        <h2 class="section-title" style="margin-bottom:1.5rem;">Hibiscus<br/><em>Rosé Fizz</em></h2>
+        <p style="color:rgba(26,28,24,0.65); line-height:1.8; font-size:0.95rem; margin-bottom:2rem;">A jewel-toned, floral sip that balances tart hibiscus with a hint of rose water and the gentle sweetness of honey. Effervescent, beautiful, and utterly refreshing.</p>
+
+        <div class="ingredients-list">
+          <span class="ing-tag">60ml Hibiscus Cordial</span>
+          <span class="ing-tag">15ml Rose Water</span>
+          <span class="ing-tag">20ml Lime Juice</span>
+          <span class="ing-tag">10ml Honey Syrup</span>
+          <span class="ing-tag">Sparkling Water</span>
+          <span class="ing-tag">Ice + Hibiscus Flower</span>
+        </div>
+
+        <div class="recipe-steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <p class="step-text">Combine hibiscus cordial, rose water, fresh lime juice, and honey syrup in a cocktail shaker with ice.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <p class="step-text">Shake vigorously for 15 seconds until well-chilled and slightly frothy.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <p class="step-text">Strain over a tall glass filled with large clear ice cubes.</p>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <p class="step-text">Top with chilled sparkling water. Garnish with a fresh hibiscus flower or edible dried rose petals.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CRAFT TIPS -->
+  <section class="tips-section" id="tips">
+    <div class="tips-header">
+      <p class="section-label">Bartender Wisdom</p>
+      <h2 class="section-title" style="color:var(--cream);">Craft <em style="color:var(--gold);">Tips</em></h2>
+    </div>
+    <div class="tips-grid reveal">
+      <div class="tip-card">
+        <div class="tip-icon">🧊</div>
+        <h3 class="tip-title">Ice Matters</h3>
+        <p class="tip-text">Use large, clear ice cubes for slow dilution and a beautiful presentation. Cloudy ice = faster melt = watered-down flavors. Invest in directional freezing trays.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🍵</div>
+        <h3 class="tip-title">Make Syrups</h3>
+        <p class="tip-text">Homemade syrups transform mocktails. Try lavender, cardamom, charred cinnamon, or jalapeño. Simple ratio: 1:1 sugar to water, steep, strain, bottle.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🍊</div>
+        <h3 class="tip-title">Fresh Always</h3>
+        <p class="tip-text">Fresh-squeezed juice is non-negotiable. Bottled juice lacks brightness. A hand citrus press costs less than a cocktail and pays for itself in your first batch.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🧄</div>
+        <h3 class="tip-title">Build Umami</h3>
+        <p class="tip-text">The secret to complex mocktails? Savory depth. A dash of non-alcoholic aromatic bitters, a pinch of sea salt, or a few drops of smoked tea add incredible dimension.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">🌡️</div>
+        <h3 class="tip-title">Temperature Play</h3>
+        <p class="tip-text">Chill your glasses. Warm your spiced drinks. Temperature dramatically affects how flavors are perceived — it's the difference between good and exceptional.</p>
+      </div>
+      <div class="tip-card">
+        <div class="tip-icon">✨</div>
+        <h3 class="tip-title">Garnish Counts</h3>
+        <p class="tip-text">We eat (and drink) with our eyes first. A spent citrus wheel, fresh herb sprig, or edible flower elevates any drink from glass to experience.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEWSLETTER -->
+  <section class="newsletter-section" id="newsletter">
+    <p class="section-label" style="text-align:center; color:rgba(245,240,232,0.6);">Stay Inspired</p>
+    <h2 class="section-title" style="color:var(--cream); font-size: clamp(2rem, 4vw, 3.5rem);">New recipes,<br/><em style="color:rgba(245,240,232,0.6);">every week.</em></h2>
+    <p>Join thousands of home bartenders discovering the joy of craft mocktails. Seasonal recipes, pro tips, and ingredient spotlights — free, every Friday.</p>
+    <div class="email-form">
+      <input type="email" placeholder="your@email.com"/>
+      <button>Subscribe</button>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">
+      <span class="nav-logo">SOBER SIPS</span>
+      <p class="footer-tagline">"Every great drink starts<br/>with great intention."</p>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="#">All Recipes</a></li>
+        <li><a href="#">Seasonal Menus</a></li>
+        <li><a href="#">By Occasion</a></li>
+        <li><a href="#">Quick Sips</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Learn</h4>
+      <ul>
+        <li><a href="#">Technique Guide</a></li>
+        <li><a href="#">Ingredient Library</a></li>
+        <li><a href="#">Pairing Notes</a></li>
+        <li><a href="#">Video Series</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Pinterest</a></li>
+        <li><a href="#">Newsletter</a></li>
+        <li><a href="#">About Us</a></li>
+      </ul>
+    </div>
+  </footer>
+  <div class="footer-bottom">
+    <p>© 2024 Sober Sips. Crafted with care.</p>
+    <p>Zero proof. Full flavor.</p>
+  </div>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.1 });
+
+    reveals.forEach(el => observer.observe(el));
+
+    // Recipe card hover effect - add active class
+    document.querySelectorAll('.recipe-card').forEach(card => {
+      card.addEventListener('mouseenter', () => card.classList.add('active'));
+      card.addEventListener('mouseleave', () => card.classList.remove('active'));
+    });
+
+    // Newsletter form
+    document.querySelector('.email-form button').addEventListener('click', () => {
+      const input = document.querySelector('.email-form input');
+      if (input.value && input.value.includes('@')) {
+        const btn = document.querySelector('.email-form button');
+        btn.textContent = '✓ Subscribed!';
+        btn.style.background = '#2d3d28';
+        btn.style.color = '#f5f0e8';
+        input.value = '';
+        setTimeout(() => {
+          btn.textContent = 'Subscribe';
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 3000);
+      }
+    });
+  </script>
+</body>
+</html>
